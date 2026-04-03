@@ -27,7 +27,6 @@ class ModelModule(LightningModule):
             self.backbone_args = self.cfg.model.audio_backbone
         elif self.cfg.data.modality == "video":
             self.backbone_args = self.cfg.model.visual_backbone
-
         self.text_transform = TextTransform()
         self.token_list = self.text_transform.token_list
         self.model = E2E(len(self.token_list), self.backbone_args)
@@ -37,15 +36,15 @@ class ModelModule(LightningModule):
             ckpt = torch.load(
                 self.cfg.ckpt_path, map_location=lambda storage, loc: storage
             )
-            if self.cfg.transfer_frontend:
-                tmp_ckpt = {
-                    k: v
-                    for k, v in ckpt["model_state_dict"].items()
-                    if k.startswith("trunk.") or k.startswith("frontend3D.")
-                }
-                self.model.encoder.frontend.load_state_dict(tmp_ckpt)
-            else:
-                self.model.load_state_dict(ckpt)
+            
+
+#        if self.cfg.ckpt_path_2:
+#            ckpt = torch.load(
+#                self.cfg.ckpt_path, map_location=lambda storage, loc: storage
+#            )
+            #self.model.load_from_checkpoint(ckpt)
+#            self.model.load_state_dict(ckpt)
+
 
     def configure_optimizers(self):
         optimizer = torch.optim.AdamW(
@@ -85,8 +84,14 @@ class ModelModule(LightningModule):
         return self._step(batch, batch_idx, step_type="val")
 
     def test_step(self, sample, sample_idx):
+        #enc_feat, _ = self.model.encoder(
+        #    sample["input"].unsqueeze(0).to(self.device), None
+        #)
+        length = sample["input"].size(0)
+        if self.cfg.data.modality == "audio":
+            length = torch.div(length, 640, rounding_mode="trunc")
         enc_feat, _ = self.model.encoder(
-            sample["input"].unsqueeze(0).to(self.device), None
+            sample["input"].unsqueeze(0).to(self.device), None, length
         )
         enc_feat = enc_feat.squeeze(0)
         nbest_hyps = self.beam_search(enc_feat)
@@ -177,6 +182,7 @@ def get_beam_search_decoder(
         lm_class = dynamic_import_lm(lm_model_module, lm_args.backend)
         lm = lm_class(len(token_list), lm_args)
         torch_load(rnnlm, lm)
+        lm = lm.cuda()
         lm.eval()
 
     scorers["lm"] = lm

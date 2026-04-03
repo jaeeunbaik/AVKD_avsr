@@ -1,9 +1,15 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 outputs/
+lm_en_subword/
 *.py[cod]
 *$py.class
 .idea/
 *.pyc
 *.tar
 .DS_Store
+LRS3/
+*.ckpt
+lm_em_subword/
+LRS3/
+outputs/

@@ -15,7 +15,7 @@ slurm_job_id:
 train: True
 log_wandb: True
 infer_path:
-ckpt_path: 
+ckpt_path: /home/hdd2/jenny/AVKD_autoavsr/kd_avsr/outputs/2025-03-11/14-54-39/em_AVKD/em_AVKD_lrs3_fp32_6e-4/last.ckpt
 ckpt_path_2:
 transfer_frontend:
 transfer_encoder:
